@@ -1,85 +1,65 @@
 package clientPackage;
 
-import java.net.ServerSocket;
-
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.Socket;
-
 import java.io.DataInputStream;
-
 import java.io.DataOutputStream;
-
 import java.io.IOException;
-
-import java.io.InputStream;
-
-import java.io.OutputStream;
-
 import java.util.Scanner;
 
-
-
 public class Client {
+    public static void main(String[] args) {
+        String SERVER_IP = "192.168.1.41";
 
-	public static void main(String[] args) throws Exception {
+        try {
+            InetAddress serverAddress = InetAddress.getByName(SERVER_IP);
+            InetSocketAddress socketAddress = new InetSocketAddress(serverAddress, 12347);
+            Socket socket = new Socket();
+            socket.connect(socketAddress);
 
-		try {
+            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+            DataInputStream in = new DataInputStream(socket.getInputStream());
+            Scanner scanner = new Scanner(System.in);
 
-			System.out.print("Je suis un client pas encore connecté…");
+            while (true) {
+                System.out.println("1.  + ");
+                System.out.println("2.  - ");
+                System.out.println("3.  * ");
+                System.out.println("4.  / ");
+                System.out.println("0. Quitter");
+                System.out.print("Votre choix (0-4) : ");
 
-			Socket socket =new Socket("localhost",12346);
+                int choix = scanner.nextInt();
 
-			System.out.print("un client est connecté \n");
+                if (choix == 0) {
+                    out.writeInt(0);
+                    break;
+                }
 
-			DataOutputStream os= new DataOutputStream(socket.getOutputStream());
+                if (choix < 1 || choix > 4) {
+                    System.out.println("Choix invalide !");
+                    continue;
+                }
 
-			DataInputStream s= new DataInputStream(socket.getInputStream());
+                System.out.print("Entrez la valeur de x : ");
+                int x = scanner.nextInt();
 
-			Scanner scanner= new Scanner(System.in);
+                out.writeInt(choix);
+                out.writeInt(x);
 
-			int nb;
+                int resultat = in.readInt();
+                System.out.println("Resultat : " + resultat);
+            }
 
-			do {
+            out.close();
+            in.close();
+            socket.close();
+            System.out.println("Deconnexion terminee.");
 
-				System.out.print("entrez un entier:");
-
-				nb=scanner.nextInt();
-
-				os.writeInt(nb);
-
-				if(nb !=0) {
-
-					int resultat=s.readInt();
-
-					System.out.println("resultat reçu:"+resultat);
-
-				}
-
-			}while(nb !=0);
-
-			System.out.println("fin de communication");
-
-			scanner.close();
-
-			os.close();
-
-			s.close();
-
-			socket.close();
-
-		}
-
-		catch(IOException e) {
-
-			System.err.println("impossible de se connecter au serveur");
-
-			e.printStackTrace();
-
-		}
-
-		
-
-		}
-
-
-
+        } catch (IOException e) {
+            System.err.println("Erreur de connexion au serveur.");
+            e.printStackTrace();
+        }
+    }
 }
